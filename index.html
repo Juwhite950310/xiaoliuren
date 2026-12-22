@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小六壬 · 掌诀占卜</title>
+<style>
+  :root{
+    --red:#9e1b1b;
+    --red-deep:#7a1212;
+    --gold:#c8a13a;
+    --gold-light:#e6c15c;
+    --ink:#3a2f24;
+    --ink-soft:#6b5d4a;
+    --paper:#f6efe0;
+    --paper-card:#fffdf6;
+    --line:#e4d7bf;
+    --jade:#2e6b4f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"KaiTi","STKaiti","FangSong","SimSun","Noto Serif SC",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 20% 10%, rgba(200,161,58,.10), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(158,27,27,.07), transparent 45%),
+      var(--paper);
+    min-height:100vh;
+    line-height:1.7;
+    padding-bottom:48px;
+  }
+
+  /* ===== 顶部横幅 ===== */
+  header{
+    background:linear-gradient(135deg,var(--red-deep),var(--red) 55%,#b52525);
+    color:#f7ecd4;
+    text-align:center;
+    padding:30px 16px 26px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 4px 18px rgba(122,18,18,.28);
+  }
+  header::after{
+    content:"";
+    position:absolute;left:0;right:0;bottom:0;height:6px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 18px,transparent 18px 30px);
+  }
+  .title{
+    font-size:clamp(30px,6vw,46px);
+    letter-spacing:6px;
+    font-weight:700;
+    text-shadow:0 2px 0 rgba(0,0,0,.25);
+  }
+  .subtitle{
+    margin-top:6px;font-size:15px;letter-spacing:2px;color:#f2dcae;
+  }
+  .seal{
+    display:inline-block;margin-top:10px;padding:3px 12px;
+    border:2px solid var(--gold);color:var(--gold-light);
+    font-size:13px;letter-spacing:3px;border-radius:4px;
+  }
+
+  .wrap{max-width:760px;margin:22px auto 0;padding:0 16px}
+
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 6px 20px rgba(90,70,40,.08);
+    padding:20px 18px;
+    margin-bottom:18px;
+  }
+  .card h2{
+    font-size:18px;color:var(--red);
+    border-left:5px solid var(--gold);
+    padding-left:10px;margin-bottom:14px;letter-spacing:2px;
+  }
+
+  /* ===== 输入区 ===== */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{
+    flex:1;min-width:80px;text-align:center;padding:9px 4px;
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    background:#fbf6ea;color:var(--ink-soft);font-size:15px;
+    transition:.15s;user-select:none;letter-spacing:1px;
+  }
+  .tab:hover{border-color:var(--gold)}
+  .tab.active{
+    background:var(--red);color:#fff;border-color:var(--red);
+    box-shadow:0 3px 10px rgba(158,27,27,.3);
+  }
+  .panel{display:none}
+  .panel.active{display:block}
+
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:14px;color:var(--ink-soft);margin-bottom:6px;letter-spacing:1px}
+  .field input,.field select{
+    width:100%;padding:10px 12px;font-size:16px;
+    border:1px solid var(--line);border-radius:8px;background:#fff;
+    color:var(--ink);font-family:inherit;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,161,58,.15)}
+  .row3{display:flex;gap:10px}
+  .row3 .field{flex:1}
+  .hint{font-size:12px;color:#a48e6d;margin-top:4px}
+
+  .btn{
+    display:block;width:100%;margin-top:6px;padding:13px;
+    font-size:18px;letter-spacing:4px;font-family:inherit;font-weight:700;
+    color:#fff;background:linear-gradient(135deg,var(--red),#b52525);
+    border:none;border-radius:10px;cursor:pointer;
+    box-shadow:0 5px 16px rgba(158,27,27,.35);transition:.15s;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 7px 20px rgba(158,27,27,.45)}
+  .btn:active{transform:translateY(0)}
+
+  /* ===== 掌诀圆盘 ===== */
+  .wheel{
+    position:relative;width:100%;max-width:400px;aspect-ratio:1/1;
+    margin:8px auto 4px;
+  }
+  .wheel::before{ /* 外圈 */
+    content:"";position:absolute;inset:0;border-radius:50%;
+    border:2px dashed var(--gold);background:radial-gradient(circle,#fffdf6,#f7eed9);
+  }
+  .wheel::after{ /* 中心八卦太极 */
+    content:"☯";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-size:52px;color:#c0392b;opacity:.85;
+  }
+  .wheel-center{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;letter-spacing:2px;z-index:2;box-shadow:0 3px 12px rgba(158,27,27,.4);
+  }
+  .tile{
+    position:absolute;transform:translate(-50%,-50%);
+    width:84px;padding:7px 2px;text-align:center;cursor:default;
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 2px 8px rgba(90,70,40,.12);transition:.2s;z-index:3;
+  }
+  .tile .pname{font-size:16px;font-weight:700;letter-spacing:1px;color:var(--ink)}
+  .tile .ptag{font-size:11px;margin-top:1px}
+  .tile .pmeta{font-size:11px;color:var(--ink-soft)}
+  .tile.hit{
+    border:2px solid var(--red);background:linear-gradient(180deg,#fff,#fbe8d6);
+    box-shadow:0 0 0 4px rgba(200,161,58,.55),0 6px 18px rgba(158,27,27,.35);
+    z-index:4;animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(200,161,58,.55),0 6px 18px rgba(158,27,27,.35)}50%{box-shadow:0 0 0 9px rgba(200,161,58,.25),0 6px 18px rgba(158,27,27,.35)}}
+  .stepmark{
+    position:absolute;top:-9px;right:-6px;min-width:20px;height:20px;padding:0 4px;
+    border-radius:10px;background:var(--gold);color:#3a2f24;font-size:11px;line-height:20px;
+    text-align:center;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.2);font-weight:700;
+  }
+  .stepmark.final{background:var(--red);color:#fff}
+  .legend{text-align:center;font-size:13px;color:var(--ink-soft);margin-top:10px;letter-spacing:1px}
+  .legend b{color:var(--red)}
+
+  /* ===== 结果 ===== */
+  .result-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .badge{
+    font-size:20px;font-weight:700;color:#fff;padding:6px 18px;border-radius:24px;
+    letter-spacing:3px;box-shadow:0 3px 10px rgba(0,0,0,.2);
+  }
+  .badge.gold{background:linear-gradient(135deg,#d4af37,#a37c18)}
+  .badge.green{background:linear-gradient(135deg,#3f9c6b,#23704a)}
+  .badge.slate{background:linear-gradient(135deg,#7b8494,#565d69)}
+  .badge.black{background:linear-gradient(135deg,#4a4441,#231f1c)}
+  .result-name{font-size:26px;font-weight:700;color:var(--red);letter-spacing:2px}
+  .qrow{font-size:14px;color:var(--ink-soft);margin-bottom:10px}
+  .qrow b{color:var(--ink)}
+  .meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .meta{background:#fbf4e4;border:1px solid var(--line);border-radius:8px;text-align:center;padding:8px 2px}
+  .meta .k{font-size:12px;color:#a48e6d}
+  .meta .v{font-size:15px;font-weight:700;color:var(--ink)}
+  .duan{
+    background:linear-gradient(180deg,#fdf8ec,#f9f0da);
+    border:1px solid var(--gold-light);border-radius:10px;
+    padding:14px 16px;margin-bottom:12px;
+  }
+  .duan .lab{font-size:12px;color:var(--gold);letter-spacing:3px;margin-bottom:6px}
+  .duan p{font-size:16px;color:var(--red-deep);letter-spacing:1px}
+  .block{margin-bottom:12px}
+  .block h3{font-size:15px;color:var(--red);margin-bottom:5px;letter-spacing:2px}
+  .block p{font-size:15px;color:var(--ink)}
+  .block.advice p{color:var(--jade)}
+
+  /* ===== 推算步骤 ===== */
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .step{
+    flex:1;min-width:100px;background:#fbf6ea;border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;text-align:center;
+  }
+  .step .s1{font-size:12px;color:#a48e6d}
+  .step .s2{font-size:15px;font-weight:700;color:var(--ink)}
+  .step .s2 em{color:var(--red);font-style:normal}
+
+  /* ===== 历史 ===== */
+  .history-list{max-height:220px;overflow:auto}
+  .hist{
+    display:flex;align-items:center;gap:10px;padding:8px 6px;
+    border-bottom:1px dashed var(--line);font-size:14px;
+  }
+  .hist:last-child{border-bottom:none}
+  .hist .hname{font-weight:700;color:var(--red);min-width:40px}
+  .hist .hq{flex:1;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist .htime{color:#a48e6d;font-size:12px}
+  .clear-btn{float:right;font-size:12px;color:var(--gold);cursor:pointer;border:none;background:none;font-family:inherit}
+
+  footer{
+    text-align:center;font-size:12px;color:#a48e6d;padding:10px 20px;letter-spacing:1px;
+  }
+  .empty{color:#a48e6d;text-align:center;padding:16px 0;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">小六壬</div>
+  <div class="subtitle">掌诀占卜 · 断吉凶祸福</div>
+  <div class="seal">六壬时课</div>
+</header>
+
+<div class="wrap">
+
+  <!-- 输入 -->
+  <section class="card">
+    <h2>起卦</h2>
+    <div class="tabs">
+      <div class="tab active" data-tab="random">随机起卦</div>
+      <div class="tab" data-tab="number">数字起卦</div>
+      <div class="tab" data-tab="lunar">农历时辰起卦</div>
+      <div class="tab" data-tab="now">即时起卦</div>
+    </div>
+
+    <div class="panel active" id="panel-random">
+      <div class="field">
+        <label>所问之事（默念于心，再点起卦）</label>
+        <input id="q-random" type="text" placeholder="例如：近期财运如何？">
+      </div>
+      <button class="btn" id="btn-random">随 机 起 卦</button>
+      <div class="hint">心诚则灵 · 默念所问之事后起卦更准</div>
+    </div>
+
+    <div class="panel" id="panel-number">
+      <div class="field">
+        <label>所问之事（可不填）</label>
+        <input id="q-number" type="text" placeholder="例如：这份工作能不能成？">
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label>数字一</label>
+          <input id="n1" type="number" min="1" placeholder="如 4">
+        </div>
+        <div class="field">
+          <label>数字二</label>
+          <input id="n2" type="number" min="1" placeholder="如 7">
+        </div>
+        <div class="field">
+          <label>数字三</label>
+          <input id="n3" type="number" min="1" placeholder="如 8">
+        </div>
+      </div>
+      <div class="hint">随手写 3 个数字（可大于 6），对应「月、日、时」三数定位</div>
+      <button class="btn" id="btn-number">数 字 起 卦</button>
+    </div>
+
+    <div class="panel" id="panel-lunar">
+      <div class="field">
+        <label>所问之事（可不填）</label>
+        <input id="q-lunar" type="text" placeholder="例如：出行是否顺利？">
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label>农历月</label>
+          <select id="m-lunar"></select>
+        </div>
+        <div class="field">
+          <label>农历日</label>
+          <select id="d-lunar"></select>
+        </div>
+        <div class="field">
+          <label>时辰</label>
+          <select id="h-lunar"></select>
+        </div>
+      </div>
+      <div class="hint">用农历月、日与十二时辰推算（当前时辰：<b id="now-shichen"></b>）</div>
+      <button class="btn" id="btn-lunar">农 历 起 卦</button>
+    </div>
+
+    <div class="panel" id="panel-now">
+      <div class="field">
+        <label>所问之事（可不填）</label>
+        <input id="q-now" type="text" placeholder="例如：今天的运势如何？">
+      </div>
+      <div class="hint" id="now-desc">以当前公历日期与时辰作简便推算</div>
+      <button class="btn" id="btn-now">即 时 起 卦</button>
+    </div>
+  </section>
+
+  <!-- 掌诀圆盘 -->
+  <section class="card">
+    <h2>六宫掌诀</h2>
+    <div class="wheel" id="wheel">
+      <div class="wheel-center">掌诀</div>
+    </div>
+    <div class="legend">顺时针数：<b>大安</b> → <b>留连</b> → <b>速喜</b> → <b>赤口</b> → <b>小吉</b> → <b>空亡</b></div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="card" id="result-card" style="display:none">
+    <h2>占断结果</h2>
+    <div class="result-top">
+      <span class="badge" id="res-badge">大吉</span>
+      <span class="result-name" id="res-name">大安</span>
+    </div>
+    <div class="qrow" id="res-q"></div>
+    <div class="meta-grid">
+      <div class="meta"><div class="k">五行</div><div class="v" id="res-wuxing"></div></div>
+      <div class="meta"><div class="k">六神</div><div class="v" id="res-shen"></div></div>
+      <div class="meta"><div class="k">方位</div><div class="v" id="res-fang"></div></div>
+      <div class="meta"><div class="k">主事</div><div class="v" id="res-main"></div></div>
+    </div>
+    <div class="duan">
+      <div class="lab">断 曰</div>
+      <p id="res-duan"></p>
+    </div>
+    <div class="block">
+      <h3>白话详解</h3>
+      <p id="res-detail"></p>
+    </div>
+    <div class="block advice">
+      <h3>给您的建议</h3>
+      <p id="res-advice"></p>
+    </div>
+  </section>
+
+  <!-- 推算步骤 -->
+  <section class="card" id="steps-card" style="display:none">
+    <h2>推算步骤</h2>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <!-- 历史 -->
+  <section class="card">
+    <h2>近卦记录 <button class="clear-btn" id="clear-history">清空</button></h2>
+    <div class="history-list" id="history"></div>
+  </section>
+
+</div>
+
+<footer>
+  本工具依据传统《小六壬》掌诀推算法，仅供传统文化参考与娱乐，不构成任何现实决策依据，请理性看待。
+</footer>
+
+<script>
+/* ============ 六宫数据 ============ */
+const PALACES = [
+  {
+    name:'大安', level:'大吉', badge:'gold',
+    wuxing:'木', shen:'青龙', fang:'东方', main:'平安·稳顺·守成',
+    duan:'大安事事昌，求财在坤方。失物去不远，宅舍保安康。行人身未动，病者主无妨。将军回田野，仔细好推详。',
+    detail:'诸事安泰，稳中求进。所谋之事大体顺利，求财谋事可成，出行平安，失物可寻、多在近处。整体是「安稳守成」之象，宜守不宜攻，按部就班推进少有波澜，但也不宜贪功冒进。',
+    advice:'稳步推进，忌急躁冒进；谋事宜向东方或安稳处着手，失物在近处多找找。'
+  },
+  {
+    name:'留连', level:'小凶', badge:'slate',
+    wuxing:'水', shen:'玄武', fang:'北方', main:'迟滞·拖延·口舌',
+    duan:'留连事难成，求谋日未明。官事只宜缓，去者未回程。失物南方见，急讨方称心。更须防口舌，人口且平平。',
+    detail:'事多迟滞，拖泥带水，谋事难成、人事未定。主拖延、反复、纠缠不清，也主口舌是非与感情纠葛。求谋宜缓不宜强求，诉讼官非宜和解、以拖延为上。是「进退两难、迟迟不决」之象。',
+    advice:'凡事缓一缓，勿强求；谨防口舌是非；失物往南方找，主动急讨方能称心。'
+  },
+  {
+    name:'速喜', level:'中吉', badge:'green',
+    wuxing:'火', shen:'朱雀', fang:'南方', main:'喜信·迅速·和合',
+    duan:'速喜喜来临，求财向南行。失物申未午，逢人路上寻。官事有福德，病者无祸侵。田宅六畜吉，行人有信音。',
+    detail:'喜事将至、消息快来、好事临门。主迅速、顺利、有喜信，求财向南有得，出行有信，办事易成。是「火速得喜」之象，适合趁热打铁、立即行动；但火性易变，须防来得快去得也快。',
+    advice:'趁势而上、立即行动；求财可向南；行人将传信音，宜积极沟通。'
+  },
+  {
+    name:'赤口', level:'小凶', badge:'slate',
+    wuxing:'金', shen:'白虎', fang:'西方', main:'口舌·官非·破财',
+    duan:'赤口主口舌，官非切要防。失物急去寻，行人有惊慌。鸡犬多作怪，病者出西方。更须防诅咒，恐怕染瘟皇。',
+    detail:'主口舌是非、争执官非、破财损伤。言语易起冲突，交易易有纠纷，出行恐有惊险。是「口舌缠身、刑伤破耗」之象。须谨言慎行，避免与人争执，注意契约文书与人身安全。',
+    advice:'谨言慎行，防口舌官非；出行小心、避免冲动争执；失物要立刻去找。'
+  },
+  {
+    name:'小吉', level:'大吉', badge:'gold',
+    wuxing:'木', shen:'六合', fang:'西南·坤', main:'大吉·和合·贵人',
+    duan:'小吉最吉昌，路上好商量。阳人来报喜，失物在坤方。行人立便至，交关真是强。凡事皆和合，病者叩穹苍。',
+    detail:'大吉大利，诸事和合，贵人相助，喜讯频传。主合作顺利、人和事成、婚恋和美。是「六合和合、喜气盈门」之象，最适合谈合作、说亲事、谋财。凡事皆可主动而为，事半功倍。',
+    advice:'大胆行动，宜合作、宜向西南方谋事；贵人将来报喜，好事将近。'
+  },
+  {
+    name:'空亡', level:'大凶', badge:'black',
+    wuxing:'土', shen:'勾陈', fang:'中央', main:'落空·徒劳·音信稀',
+    duan:'空亡事不长，阴人多乖张。求财无利益，行人有灾殃。失物寻不见，官事有刑伤。病人逢暗鬼，祈保解禳。',
+    detail:'谋事落空，劳而无功，音信全无。主虚而不实、徒劳无功、求而不得。求财无利，行人受灾，失物难寻，官事有刑伤。是「竹篮打水一场空」之象。宜保守、宜反思、宜祈福解禳，不宜强求。',
+    advice:'暂且收手，不宜妄动；宜祈福化解、静待时机，强求反招损失。'
+  }
+];
+
+/* ============ 时辰 ============ */
+const SHICHEN = ['子时','丑时','寅时','卯时','辰时','巳时','午时','未时','申时','酉时','戌时','亥时'];
+function shichenIndex(hour){
+  return Math.floor(((hour + 1) % 24) / 2) + 1; // 1=子 … 12=亥
+}
+function currentShichen(){
+  const h = new Date().getHours();
+  return SHICHEN[shichenIndex(h)-1];
+}
+
+/* ============ 核心推算 ============ */
+// month/day/hour 为任意正整数（分别当作月、日、时数位）
+function calc(month, day, hour){
+  const m = (month - 1) % 6;          // 起月：从大安(0)起正月
+  const d = (m + day - 1) % 6;        // 起日
+  const h = (d + hour - 1) % 6;       // 起时 → 最终落宫
+  return { m, d, h };
+}
+
+/* ============ 圆盘布局 ============ */
+const ANGLES = [-90, -30, 30, 90, 150, 210]; // 大安在正上方，顺时针
+const wheel = document.getElementById('wheel');
+PALACES.forEach((p, i) => {
+  const rad = ANGLES[i] * Math.PI / 180;
+  const x = 50 + 38 * Math.cos(rad);
+  const y = 50 + 38 * Math.sin(rad);
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.id = 'tile-' + i;
+  tile.style.left = x + '%';
+  tile.style.top = y + '%';
+  tile.innerHTML =
+    '<div class="pname">' + p.name + '</div>' +
+    '<div class="ptag" style="color:' + tagColor(p.level) + '">' + p.level + '</div>' +
+    '<div class="pmeta">' + p.wuxing + ' · ' + p.shen + '</div>';
+  wheel.appendChild(tile);
+});
+function tagColor(level){
+  if(level==='大吉') return '#b8860b';
+  if(level==='中吉') return '#23704a';
+  if(level==='小凶') return '#7b8494';
+  if(level==='大凶') return '#231f1c';
+  return '#a48e6d';
+}
+function renderWheel(m, d, h){
+  for(let i=0;i<6;i++){
+    const t = document.getElementById('tile-'+i);
+    t.classList.remove('hit');
+    t.querySelectorAll('.stepmark').forEach(e=>e.remove());
+  }
+  const marks = {};
+  function addMark(i, text, cls){
+    if(!marks[i]) marks[i] = [];
+    marks[i].push({text, cls});
+  }
+  addMark(m, '月', '');
+  addMark(d, '日', '');
+  addMark(h, '时', 'final');
+  for(const i in marks){
+    const t = document.getElementById('tile-'+i);
+    marks[i].forEach((mk, idx)=>{
+      const s = document.createElement('span');
+      s.className = 'stepmark ' + mk.cls;
+      s.style.top = (-9 - idx*16) + 'px';
+      s.textContent = mk.text;
+      t.appendChild(s);
+    });
+  }
+  document.getElementById('tile-'+h).classList.add('hit');
+}
+
+/* ============ 展示结果 ============ */
+function renderResult(h, q, nums){
+  const p = PALACES[h];
+  document.getElementById('res-badge').textContent = p.level;
+  document.getElementById('res-badge').className = 'badge ' + p.badge;
+  document.getElementById('res-name').textContent = p.name;
+  document.getElementById('res-q').innerHTML = q
+    ? '所问：<b>' + escapeHtml(q) + '</b>'
+    : '所问：<b>（未填写，心诚默念亦可）</b>';
+  document.getElementById('res-wuxing').textContent = p.wuxing;
+  document.getElementById('res-shen').textContent = p.shen;
+  document.getElementById('res-fang').textContent = p.fang;
+  document.getElementById('res-main').textContent = p.main;
+  document.getElementById('res-duan').textContent = p.duan;
+  document.getElementById('res-detail').textContent = p.detail;
+  document.getElementById('res-advice').textContent = p.advice;
+  document.getElementById('result-card').style.display = 'block';
+
+  // 步骤
+  const steps = [
+    ['起月', '数 ' + nums[0] + ' 位 → <em>' + PALACES[m(h,nums).m].name + '</em>'],
+    ['起日', '数 ' + nums[1] + ' 位 → <em>' + PALACES[m(h,nums).d].name + '</em>'],
+    ['起时', '数 ' + nums[2] + ' 位 → <em>' + PALACES[h].name + '</em>（落宫）']
+  ];
+  document.getElementById('steps').innerHTML = steps.map(s =>
+    '<div class="step"><div class="s1">' + s[0] + '</div><div class="s2">' + s[1] + '</div></div>'
+  ).join('');
+  document.getElementById('steps-card').style.display = 'block';
+}
+function m(h,nums){ return calc(nums[0],nums[1],nums[2]); }
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ 历史记录 ============ */
+const HIST_KEY = 'xiaoliuren_history_v1';
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem(HIST_KEY)) || []; }catch(e){ return []; }
+}
+function saveHistory(arr){
+  try{ localStorage.setItem(HIST_KEY, JSON.stringify(arr)); }catch(e){}
+}
+function addHistory(palace, q){
+  const arr = loadHistory();
+  arr.unshift({ name: palace.name, level: palace.level, q: q || '', t: Date.now() });
+  saveHistory(arr.slice(0, 8));
+  renderHistory();
+}
+function renderHistory(){
+  const arr = loadHistory();
+  const box = document.getElementById('history');
+  if(!arr.length){
+    box.innerHTML = '<div class="empty">暂无记录，起一卦试试吧</div>';
+    return;
+  }
+  box.innerHTML = arr.map(h => {
+    const d = new Date(h.t);
+    const ts = (d.getMonth()+1) + '-' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+    return '<div class="hist"><span class="hname">' + h.name + '</span>' +
+      '<span class="hq">' + (h.q ? escapeHtml(h.q) : '（未填）') + '</span>' +
+      '<span class="htime">' + ts + '</span></div>';
+  }).join('');
+}
+
+/* ============ 起卦执行 ============ */
+function doDivine(q, nums, label){
+  const r = calc(nums[0], nums[1], nums[2]);
+  renderWheel(r.m, r.d, r.h);
+  renderResult(r.h, q, nums);
+  addHistory(PALACES[r.h], q);
+  document.getElementById('wheel').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+/* ============ 标签页切换 ============ */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============ 随机起卦 ============ */
+document.getElementById('btn-random').addEventListener('click', () => {
+  const q = document.getElementById('q-random').value.trim();
+  const nums = [rand(1,6), rand(1,6), rand(1,6)];
+  doDivine(q, nums, '随机');
+});
+function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+/* ============ 数字起卦 ============ */
+document.getElementById('btn-number').addEventListener('click', () => {
+  const q = document.getElementById('q-number').value.trim();
+  const n1 = parseInt(document.getElementById('n1').value, 10);
+  const n2 = parseInt(document.getElementById('n2').value, 10);
+  const n3 = parseInt(document.getElementById('n3').value, 10);
+  if(!n1 || !n2 || n3 === 0 || n3 === undefined || isNaN(n1) || isNaN(n2) || isNaN(n3) || n1<1 || n2<1 || n3<1){
+    alert('请填写三个正整数（数字三也不能为空）。');
+    return;
+  }
+  doDivine(q, [n1, n2, n3], '数字');
+});
+
+/* ============ 农历时辰起卦 ============ */
+function fillLunarSelects(){
+  const m = document.getElementById('m-lunar');
+  const d = document.getElementById('d-lunar');
+  const h = document.getElementById('h-lunar');
+  for(let i=1;i<=12;i++) m.add(new Option(i+' 月', i));
+  for(let i=1;i<=30;i++) d.add(new Option(i+' 日', i));
+  SHICHEN.forEach((s, i) => h.add(new Option(s, i+1)));
+  const now = new Date();
+  m.selectedIndex = (now.getMonth()) % 12; // 近似，未做精确农历换算
+  d.selectedIndex = Math.min(now.getDate()-1, 29);
+  h.selectedIndex = shichenIndex(now.getHours()) - 1;
+}
+document.getElementById('btn-lunar').addEventListener('click', () => {
+  const q = document.getElementById('q-lunar').value.trim();
+  const m = parseInt(document.getElementById('m-lunar').value, 10);
+  const d = parseInt(document.getElementById('d-lunar').value, 10);
+  const h = parseInt(document.getElementById('h-lunar').value, 10);
+  doDivine(q, [m, d, h], '农历');
+});
+
+/* ============ 即时起卦 ============ */
+document.getElementById('btn-now').addEventListener('click', () => {
+  const q = document.getElementById('q-now').value.trim();
+  const now = new Date();
+  const month = now.getMonth() + 1;   // 公历月（简便法）
+  const day = now.getDate();
+  const hour = shichenIndex(now.getHours());
+  document.getElementById('now-desc').textContent =
+    '当前：公历 ' + now.getFullYear() + '年' + month + '月' + day + '日 · ' + currentShichen() + '（简便法）';
+  doDivine(q, [month, day, hour], '即时');
+});
+
+/* ============ 清空历史 ============ */
+document.getElementById('clear-history').addEventListener('click', () => {
+  if(confirm('确定清空近卦记录？')){
+    saveHistory([]);
+    renderHistory();
+  }
+});
+
+/* ============ 初始化 ============ */
+fillLunarSelects();
+document.getElementById('now-shichen').textContent = currentShichen();
+document.getElementById('now-desc').textContent =
+  '当前：公历 ' + new Date().getFullYear() + '年' + (new Date().getMonth()+1) + '月' + new Date().getDate() + '日 · ' + currentShichen() + '（简便法）';
+renderHistory();
+// 初始占位：六宫静态展示
+for(let i=0;i<6;i++){ document.getElementById('tile-'+i).classList.remove('hit'); }
+</script>
+</body>
+</html>
